@@ -20,6 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
 <style>
 :root{--navy:#0B1F3A;--navy-mid:#163354;--navy-light:#1E4A7A;--gold:#C9A84C;--gold-light:#E2C47A;--white:#FFFFFF;--off-white:#F8F6F1;--gray-soft:#ECEAE4;--gray-mid:#9A9890;--text-dark:#0D1B2A;--text-mid:#4A5568}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -168,6 +169,37 @@ footer{background:#06101E;padding:3rem;display:flex;align-items:center;justify-c
 .empreendimento-actions{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:auto}
 .btn-outline{padding:.75rem 1rem;border:1px solid var(--navy);color:var(--navy);font-size:.8rem;text-decoration:none;border-radius:2px;transition:background .2s,color .2s}
 .btn-outline:hover{background:var(--navy);color:var(--white)}
+.map-section{padding:6rem 3rem;background:var(--off-white)}
+.map-shell{max-width:1180px;margin:0 auto}
+.map-section .section-header{max-width:650px;margin-left:auto;margin-right:auto}
+.map-section .section-header p{max-width:600px;margin:1rem auto 0;color:var(--text-mid);font-size:.92rem;line-height:1.7}
+.map-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(290px,.75fr);min-height:560px;background:var(--white);border:1px solid var(--gray-soft);box-shadow:0 18px 40px rgba(11,31,58,.08)}
+.property-map{position:relative;min-height:560px;background:#e8edf2}
+.property-map .leaflet-container{font-family:'DM Sans',sans-serif}
+.property-map .leaflet-control-zoom a{color:var(--navy)}
+.map-loading{position:absolute;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(248,246,241,.9);color:var(--navy);font-size:.9rem;letter-spacing:.04em}
+.map-loading.is-hidden{display:none}
+.map-list-panel{display:flex;flex-direction:column;min-width:0;border-left:1px solid var(--gray-soft);background:var(--white)}
+.map-panel-head{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.35rem;border-bottom:1px solid var(--gray-soft);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-mid)}
+.map-panel-head strong{color:var(--navy);font-weight:500}
+.map-launch-list{overflow:auto;max-height:470px}
+.map-launch-item{display:block;width:100%;padding:1.15rem 1.35rem;text-align:left;border:none;border-bottom:1px solid var(--gray-soft);background:var(--white);cursor:pointer;transition:background .2s,transform .2s}
+.map-launch-item:hover,.map-launch-item:focus-visible{background:var(--off-white);outline:none}
+.map-launch-item.is-active{background:#f2eee4;border-left:3px solid var(--gold);padding-left:calc(1.35rem - 3px)}
+.map-launch-meta{display:block;margin-bottom:.35rem;color:var(--gold);font-size:.65rem;text-transform:uppercase;letter-spacing:.1em}
+.map-launch-name{display:block;margin-bottom:.35rem;color:var(--navy);font-family:'Cormorant Garamond',serif;font-size:1.35rem;line-height:1.05}
+.map-launch-address{display:block;color:var(--text-mid);font-size:.75rem;line-height:1.45}
+.map-launch-empty{padding:1.5rem;color:var(--text-mid);font-size:.85rem;line-height:1.6}
+.map-panel-cta{margin:auto 1.35rem 1.35rem;padding:.8rem 1rem;background:var(--navy);color:var(--white);font-size:.78rem;text-align:center;text-decoration:none;transition:background .2s,transform .15s}
+.map-panel-cta:hover{background:var(--navy-light);transform:translateY(-1px)}
+.map-note{margin-top:1rem;color:var(--gray-mid);font-size:.72rem;line-height:1.6;text-align:center}
+.map-marker{width:30px;height:30px;border:3px solid var(--white);border-radius:50% 50% 50% 0;background:var(--navy);box-shadow:0 4px 10px rgba(11,31,58,.28);transform:rotate(-45deg);position:relative}
+.map-marker::after{content:'';position:absolute;width:8px;height:8px;left:8px;top:8px;border-radius:50%;background:var(--gold-light)}
+.map-popup{min-width:210px}
+.map-popup img{height:100px;object-fit:cover;display:block;margin:-8px -8px 10px;width:calc(100% + 16px)}
+.map-popup strong{display:block;color:var(--navy);font-family:'Cormorant Garamond',serif;font-size:1.3rem;line-height:1.05;margin-bottom:4px}
+.map-popup span{display:block;color:var(--text-mid);font-size:.75rem;line-height:1.4}
+.map-popup a{display:inline-block;margin-top:8px;color:var(--navy-light);font-size:.75rem;font-weight:500}
 @media(max-width:900px){
 
 nav{padding:1rem 1.5rem}
@@ -183,6 +215,12 @@ nav{padding:1rem 1.5rem}
 .lead-container{grid-template-columns:1fr;gap:2.5rem}
 .lead-section{padding:4rem 1.5rem}
 .field-row{grid-template-columns:1fr}
+.map-section{padding:4rem 1.5rem}
+.map-layout{grid-template-columns:1fr;min-height:0}
+.property-map{min-height:420px}
+.map-list-panel{border-left:none;border-top:1px solid var(--gray-soft)}
+.map-launch-list{max-height:300px}
+.map-panel-cta{margin-top:1rem}
 footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
 .footer-links{justify-content:center}
 }
@@ -205,6 +243,7 @@ footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
     <li><a href="#sobre" onclick="closeMenu()">Sobre</a></li>
     <li class="nav-dropdown"><a class="nav-dropdown-toggle" href="#empreendimentos" onclick="closeMenu()">Empreendimentos</a><ul class="nav-submenu"><li><a href="#empreendimentos" onclick="closeMenu()">Imóveis em lançamento</a></li><li><a href="empreendimentos/feel-pontal-oceanico.html" onclick="closeMenu()">Feel Pontal Oceânico</a></li><li><a href="empreendimentos/ilha-pura-astra.html" onclick="closeMenu()">Ilha Pura Astra</a></li><li><a href="empreendimentos/jaguaripe-289.html" onclick="closeMenu()">Jaguaripe 289</a></li><li><a href="empreendimentos/arte-wave.html" onclick="closeMenu()">Arte Wave</a></li><li><a href="empreendimentos/q-studios.html" onclick="closeMenu()">Q Studios</a></li><li><a href="empreendimentos/origem-porto-imperial.html" onclick="closeMenu()">Origem Porto Imperial</a></li></ul></li>
     <li><a href="#regioes" onclick="closeMenu()">Regiões</a></li>
+    <li><a href="#mapa" onclick="closeMenu()">Mapa</a></li>
     <li><a href="#contato" onclick="closeMenu()">Contato</a></li>
   </ul>
   <button class="hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
@@ -223,6 +262,7 @@ footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
   <a class="mobile-submenu-link" href="empreendimentos/q-studios.html" onclick="closeMenu()">↳ Q Studios</a>
   <a class="mobile-submenu-link" href="empreendimentos/origem-porto-imperial.html" onclick="closeMenu()">↳ Origem Porto Imperial</a>
   <a href="#regioes" onclick="closeMenu()">Regiões</a>
+  <a href="#mapa" onclick="closeMenu()">Mapa de empreendimentos</a>
   <a href="#contato" onclick="closeMenu()">Contato</a>
   <a href="https://wa.me/5521972653971?text=Ol%C3%A1%20Alexandre!%20Vim%20pelo%20seu%20site." target="_blank" rel="noopener noreferrer" class="mobile-menu-wa">💬 WhatsApp</a>
 </div>
@@ -352,6 +392,27 @@ footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
         </div>
       </div>
     </article>
+  </div>
+</section>
+
+<section class="map-section" id="mapa">
+  <div class="map-shell">
+    <div class="section-header">
+      <span class="section-tag" style="display:block">Mapa de oportunidades</span>
+      <h2>Veja onde estão os empreendimentos</h2>
+      <p>Explore os endereços no mapa e selecione uma oportunidade para ver detalhes, materiais e falar comigo pelo WhatsApp.</p>
+    </div>
+    <div class="map-layout">
+      <div class="property-map" id="propertyMap" aria-label="Mapa dos empreendimentos publicados">
+        <div class="map-loading" id="mapLoading">Carregando mapa...</div>
+      </div>
+      <aside class="map-list-panel" aria-label="Lista de empreendimentos no mapa">
+        <div class="map-panel-head"><span>Catálogo publicado</span><strong id="mapCount">—</strong></div>
+        <div class="map-launch-list" id="mapLaunchList"><div class="map-launch-empty">Buscando empreendimentos...</div></div>
+        <a class="map-panel-cta" href="https://wa.me/5521972653971?text=Ol%C3%A1%20Alexandre!%20Quero%20conhecer%20os%20empreendimentos%20do%20mapa." target="_blank" rel="noopener noreferrer">Quero receber opções</a>
+      </aside>
+    </div>
+    <p class="map-note">Mapa com dados públicos do catálogo. A posição é aproximada quando o endereço ainda não possui geolocalização exata.</p>
   </div>
 </section>
 
@@ -496,6 +557,7 @@ footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
     <li><a href="#sobre">Sobre</a></li>
     <li><a href="#empreendimentos">Empreendimentos</a></li>
     <li><a href="#regioes">Regiões</a></li>
+    <li><a href="#mapa">Mapa</a></li>
     <li><a href="#contato">Contato</a></li>
   </ul>
   <div class="footer-copy">© 2026 Alexandre Damasceno · Lopes Rio</div>
@@ -503,6 +565,7 @@ footer{flex-direction:column;text-align:center;padding:2rem 1.5rem}
 
 <div class="toast" id="toast">✓ Mensagem enviada! Retorno em até 1 hora.</div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
 <script>
 const SUPABASE_URL = 'https://woummmfrkqaawevjlkjn.supabase.co';
@@ -512,7 +575,73 @@ window.addEventListener('DOMContentLoaded', () => {
   if (window.supabase) {
     supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
   }
+  initPropertyMap();
 });
+
+const fallbackMapLaunches = [
+  {slug:'jaguaripe-289',nome:'Jaguaripe 289',bairro:'Ipanema',endereco:'Rua Barão de Jaguaripe, 289 - Ipanema, Rio de Janeiro - RJ',tipologia:'Lançamento da Piimo',imagem_url:'IMAGEM_JAGUARIPE_289.webp',pagina_url:'empreendimentos/jaguaripe-289.html',latitude:-22.9814118,longitude:-43.2079885},
+  {slug:'origem-porto-imperial',nome:'Origem Porto Imperial',bairro:'São Cristóvão',endereco:'R. Fonseca Teles, 120 - Imperial de São Cristóvão, Rio de Janeiro - RJ',tipologia:'2 e 3 quartos com suíte',imagem_url:'IMAGEM_ORIGEM_PORTO.webp',pagina_url:'empreendimentos/origem-porto-imperial.html',latitude:-22.9029263,longitude:-43.2201810},
+  {slug:'pura-artefacto-ilha-pura-btg',nome:'Pura Artefacto - Ilha Pura BTG',bairro:'Barra Olímpica',endereco:'Avenida Salvador Allende, 3200, Barra Olímpica, Rio de Janeiro - RJ',tipologia:'3 a 4 suítes · 123m² a 286m²',imagem_url:'IMAGEM_ILHA_PURA.webp',pagina_url:'empreendimentos/ilha-pura-astra.html',latitude:-22.98351,longitude:-43.41166}
+];
+let propertyMap = null;
+let propertyMarkers = [];
+function escapeMapHtml(value) {
+  return String(value ?? '').replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+}
+function formatMapPrice(value) {
+  return value ? new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0}).format(Number(value)) : 'Consulte disponibilidade';
+}
+function mapPopupContent(item) {
+  const image = item.imagem_url ? `<img src="${escapeMapHtml(item.imagem_url)}" alt="${escapeMapHtml(item.nome)}" loading="lazy">` : '';
+  const link = item.pagina_url ? `<a href="${escapeMapHtml(item.pagina_url)}">Ver detalhes do empreendimento →</a>` : '';
+  return `<div class="map-popup">${image}<strong>${escapeMapHtml(item.nome)}</strong><span>${escapeMapHtml(item.bairro || '')}</span><span>${escapeMapHtml(item.endereco || '')}</span><span>${escapeMapHtml(item.tipologia || '')}</span><span>${escapeMapHtml(formatMapPrice(item.preco_inicial))}</span>${link}</div>`;
+}
+function renderPropertyMap(items) {
+  const list = document.getElementById('mapLaunchList');
+  const count = document.getElementById('mapCount');
+  const loading = document.getElementById('mapLoading');
+  if (!propertyMap || !list) return;
+  propertyMarkers.forEach(marker => marker.remove());
+  propertyMarkers = [];
+  list.innerHTML = '';
+  count.textContent = `${items.length} ${items.length === 1 ? 'imóvel' : 'imóveis'}`;
+  if (!items.length) {
+    list.innerHTML = '<div class="map-launch-empty">Nenhum empreendimento publicado com localização disponível.</div>';
+    loading.classList.add('is-hidden');
+    return;
+  }
+  const bounds = [];
+  items.forEach(item => {
+    const coordinates = [Number(item.latitude), Number(item.longitude)];
+    if (!coordinates.every(Number.isFinite)) return;
+    bounds.push(coordinates);
+    const marker = L.marker(coordinates, {icon:L.divIcon({className:'',html:'<div class="map-marker"></div>',iconSize:[30,30],iconAnchor:[15,30],popupAnchor:[0,-26]})}).addTo(propertyMap).bindPopup(mapPopupContent(item));
+    propertyMarkers.push(marker);
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'map-launch-item';
+    button.innerHTML = `<span class="map-launch-meta">${escapeMapHtml(item.bairro || 'Rio de Janeiro')}</span><span class="map-launch-name">${escapeMapHtml(item.nome)}</span><span class="map-launch-address">${escapeMapHtml(item.endereco || 'Endereço em atualização')}</span>`;
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.map-launch-item').forEach(el => el.classList.remove('is-active'));
+      button.classList.add('is-active'); propertyMap.setView(coordinates, 15, {animate:true}); marker.openPopup();
+    });
+    list.appendChild(button);
+  });
+  if (bounds.length) propertyMap.fitBounds(bounds, {padding:[36,36],maxZoom:13});
+  loading.classList.add('is-hidden');
+}
+async function initPropertyMap() {
+  const mapElement = document.getElementById('propertyMap');
+  if (!mapElement || !window.L) return;
+  propertyMap = L.map(mapElement, {scrollWheelZoom:false}).setView([-22.94,-43.30],11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(propertyMap);
+  let items = fallbackMapLaunches;
+  if (supabaseClient) {
+    const {data,error} = await supabaseClient.from('lancamentos').select('slug,nome,bairro,endereco,tipologia,preco_inicial,imagem_url,pagina_url,latitude,longitude').eq('status','Ativo').eq('visibilidade_site','Publicado').not('latitude','is',null).not('longitude','is',null).order('ordem_destaque',{ascending:true}).limit(50);
+    if (!error && data?.length) items = data;
+  }
+  renderPropertyMap(items);
+  window.addEventListener('resize', () => propertyMap?.invalidateSize(), {passive:true});
+}
 
 function toggleMenu(){
   document.getElementById('hamburger').classList.toggle('open');
