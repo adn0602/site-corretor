@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Receba condições exclusivas e atendimento imediato com Alexandre Damasceno, consultor imobiliário Lopes Rio — CRECI-RJ 106.899. Lançamentos, prontos e assistência técnica Adneletro na Barra, Recreio e Zona Sul." />
+  <title>Receba condições exclusivas | Alexandre Damasceno — Lopes Rio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex items-center justify-center p-4">
+  <div class="max-w-md w-full bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8 shadow-2xl">
+    <div class="mb-6">
+      <span class="inline-block px-3 py-1 text-xs font-semibold tracking-wider uppercase bg-emerald-500/10 text-emerald-400 rounded-full mb-3">
+        Atendimento Direto
+      </span>
+      <h1 class="text-2xl font-bold text-white leading-tight">
+        Receba condições exclusivas e atendimento imediato
+      </h1>
+      <p class="text-slate-400 text-sm mt-2">
+        Preencha abaixo para receber o material completo e falar diretamente pelo WhatsApp.
+      </p>
+      <p class="text-slate-500 text-xs mt-3">
+        Alexandre Damasceno · Consultor Imobiliário — Lopes Rio · CRECI-RJ 106.899
+      </p>
+    </div>
+    <form id="leadForm" class="space-y-4">
+      <div>
+        <label class="block text-xs font-medium text-slate-300 uppercase mb-1" for="nome">Seu Nome *</label>
+        <input type="text" id="nome" required minlength="2" placeholder="Ex: Carlos Silva"
+          class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-emerald-500 transition" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 uppercase mb-1" for="whatsapp">WhatsApp com DDD *</label>
+        <input type="tel" id="whatsapp" required placeholder="(21) 99999-9999"
+          class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-emerald-500 transition" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 uppercase mb-1" for="interesse">O que você procura? *</label>
+        <select id="interesse" required
+          class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-emerald-500 transition">
+          <option value="Imóvel - Lançamento / Planta">Imóvel - Lançamento / Na Planta</option>
+          <option value="Imóvel - Studio / Investimento">Imóvel - Studio / Investimento</option>
+          <option value="Imóvel - Pronto / Alto Padrão">Imóvel - Pronto / Alto Padrão</option>
+          <option value="Assistência Técnica - Refrigeração / Eletro">Assistência Técnica - Refrigeração / Eletro</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-300 uppercase mb-1" for="detalhe">Bairro ou Detalhe (Opcional)</label>
+        <input type="text" id="detalhe" placeholder="Ex: Barra, Recreio, Flamengo ou modelo do aparelho"
+          class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-lg text-white focus:outline-none focus:border-emerald-500 transition" />
+      </div>
+      <button type="submit" id="btnSubmit"
+        class="w-full py-3.5 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-lg transition shadow-lg shadow-emerald-500/20 cursor-pointer">
+        Receber Material no WhatsApp →
+      </button>
+      <p class="text-[11px] leading-relaxed text-center text-slate-500">
+        Ao enviar, você concorda em ser contatado pelo WhatsApp sobre o assunto escolhido.
+        Seus dados serão usados só para esse atendimento e não serão compartilhados.
+      </p>
+    </form>
+    <p id="statusMsg" class="text-xs text-center text-slate-400 mt-4 hidden"></p>
+    <p class="text-xs text-center mt-6">
+      <a href="index.html" class="text-slate-400 underline underline-offset-2 hover:text-slate-200">← Voltar ao site</a>
+    </p>
+  </div>
+  <script>
+  // Página de captura do site. O envio vai para a API do CRM Central (tRPC),
+  // que grava o contato e o negócio com dedupe por telefone/e-mail.
+  // Não há nenhuma chave ou acesso direto ao banco nesta página.
+  const CRM_TRPC_URL = 'https://crmcentral.vercel.app/api/trpc';
+  const SEU_WHATSAPP = '5521972653971'; // Apenas números com 55 + DDD
+
+  async function trpcMutation(path, input) {
+    const res = await fetch(`${CRM_TRPC_URL}/${path}?batch=1`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ '0': { json: input } }),
+    });
+    let payload = null;
+    try { payload = await res.json(); } catch { /* corpo vazio ou inválido */ }
+    const item = Array.isArray(payload) ? payload[0] : null;
+    if (!res.ok || !item || item.error) {
+      const message = (item && item.error && item.error.message) || `Erro ${res.status} ao registrar.`;
+      throw new Error(message);
+    }
+    return item.result.data.json;
+  }
+
+  document.getElementById('leadForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('btnSubmit');
+    const statusMsg = document.getElementById('statusMsg');
+
+    btn.disabled = true;
+    btn.innerText = 'Registrando atendimento...';
+    statusMsg.classList.add('hidden');
+
+    const nome = document.getElementById('nome').value.trim();
+    const whatsappBruto = document.getElementById('whatsapp').value.replace(/\D/g, '');
+    const whatsappFormatado = whatsappBruto.startsWith('55') ? whatsappBruto : `55${whatsappBruto}`;
+    const interesse = document.getElementById('interesse').value;
+    const detalhe = document.getElementById('detalhe').value.trim();
+
+    if (nome.length < 2 || whatsappBruto.length < 10 || whatsappBruto.length > 13) {
+      btn.disabled = false;
+      btn.innerText = 'Receber Material no WhatsApp →';
+      statusMsg.classList.remove('hidden');
+      statusMsg.innerText = 'Confira o nome e o WhatsApp com DDD, ex.: (21) 99999-9999.';
+      return;
+    }
+
+    const frente = interesse.startsWith('Assistência') ? 'Assistência Técnica' : 'Imobiliário';
+    const interesseCompleto = detalhe ? `${interesse} (${detalhe})` : interesse;
+
+    // Captura parâmetro UTM da URL se vier de anúncio (ex: ?utm_source=meta)
+    const urlParams = new URLSearchParams(window.location.search);
+    const origem = urlParams.get('utm_source') || 'Landing Page Direta';
+
+    try {
+      const contato = await trpcMutation('crm.createContact', {
+        name: nome,
+        phone: whatsappFormatado,
+        origin: origem,
+        notes: `Captura via site (${origem}) — ${interesseCompleto}`,
+        businessFront: frente,
+      });
+
+      await trpcMutation('crm.createLead', {
+        contactId: contato.id,
+        stage: 'Novo lead',
+        status: 'aberto',
+        objective: interesseCompleto,
+        nextAction: 'Enviar book/tabela inicial',
+        businessFront: frente,
+      });
+
+      statusMsg.classList.remove('hidden');
+      statusMsg.innerText = 'Dados registrados! Abrindo WhatsApp...';
+
+      const textoZap = encodeURIComponent(
+        `Olá! Meu nome é *${nome}*. Acabei de me cadastrar no site com interesse em: *${interesseCompleto}*. Gostaria de mais informações.`
+      );
+      window.location.href = `https://wa.me/${SEU_WHATSAPP}?text=${textoZap}`;
+
+    } catch (err) {
+      console.error('Erro ao salvar:', err);
+      btn.disabled = false;
+      btn.innerText = 'Tentar novamente →';
+      statusMsg.classList.remove('hidden');
+      statusMsg.innerText = 'Não foi possível registrar. Verifique sua conexão e tente novamente.';
+    }
+  });
+  </script>
+</body>
+</html>
